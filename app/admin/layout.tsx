@@ -1,11 +1,37 @@
 "use client"
 
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { LogOut, Menu,Users, BookOpen, ClipboardList,Bell, Settings  } from "lucide-react";
+import Link from "next/link";
+import { useRouter,usePathname } from "next/navigation";
+
+
 
 export default function AdminLayout({children,}:{children: React.ReactNode;}) {
 
     const [collapsed, setCollapsed] = useState(false);
+    const router = useRouter();
+    const pathname=usePathname();
+
+    const handleLogout = () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("role");
+
+        router.push("/"); // or "/login"
+    };
+
+
+
+
+    useEffect(() => {
+            const role = localStorage.getItem("role");
+
+            if (!role || !role.includes("ADMIN")) {
+                router.push("/");
+            }
+    }, []);
+
+
 
 
 
@@ -34,46 +60,84 @@ export default function AdminLayout({children,}:{children: React.ReactNode;}) {
         <ul className={`space-y-6 ${collapsed ? "items-center" : ""}`}>
 
 
-            <li
-                className={`flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg
-                ${collapsed ? "justify-center" : ""}
-                bg-blue-100 text-blue-600 font-semibold`}
+            <Link href="/admin">
+                <li
+                    className={`flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg
+                    ${collapsed ? "justify-center" : ""}
+                    ${
+                    pathname === "/admin"
+                        ? "bg-blue-100 text-blue-600"
+                        : "text-gray-600 hover:bg-gray-100 hover:text-blue-600"
+                    }
+                    transition font-semibold`}
                 >
-                <Users size={20} />
-                {!collapsed && "Admin Management"}
-            </li>
+                    <Users size={20} />
+                    {!collapsed && "Admin Management"}
+                </li>
+            </Link>
 
-            <li
-            className={`flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg
-            ${collapsed ? "justify-center" : ""}
-            text-gray-600 hover:bg-gray-100 hover:text-blue-600 transition font-semibold`}
-            >
-            <Users size={20} />
-            {!collapsed && "Student Onboarding"}
-            </li>
+
+            <Link href="/admin/student">
             <li
                 className={`flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg
                 ${collapsed ? "justify-center" : ""}
-                text-gray-600 hover:bg-gray-100 hover:text-blue-600 transition font-semibold`}
-                >
-                <Users size={20} />
-                {!collapsed && "Syllabus Management"}
-            </li>
-            <li
-            className={`flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg
-            ${collapsed ? "justify-center" : ""}
-            text-gray-600 hover:bg-gray-100 hover:text-blue-600 transition font-semibold`}
+                ${
+                pathname === "/admin/student"
+                    ? "bg-blue-100 text-blue-600"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-blue-600"
+                }
+                transition font-semibold`}
             >
-            <Users size={20} />
-            {!collapsed && "Quiz Management"}
+                <Users size={20} />
+                {!collapsed && "Student Onboarding"}
             </li>
+            </Link>
+
+            <Link href="/admin/syllabus">
+                <li
+                    className={`flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg
+                    ${collapsed ? "justify-center" : ""}
+                    ${
+                    pathname === "/admin/syllabus"
+                        ? "bg-blue-100 text-blue-600"
+                        : "text-gray-600 hover:bg-gray-100 hover:text-blue-600"
+                    }
+                    transition font-semibold`}
+                >
+                    <BookOpen size={20} />
+                    {!collapsed && "Syllabus Management"}
+                </li>
+            </Link>
+
+
+
+            <Link href="/admin/quiz">
+                <li
+                    className={`flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg
+                    ${collapsed ? "justify-center" : ""}
+                    ${
+                    pathname === "/admin/quiz"
+                        ? "bg-blue-100 text-blue-600"
+                        : "text-gray-600 hover:bg-gray-100 hover:text-blue-600"
+                    }
+                    transition font-semibold`}
+                >
+                    <ClipboardList size={20} />
+                    {!collapsed && "Quiz Management"}
+                </li>
+            </Link>
+
          </ul>
 
 
-        <div className="mt-auto flex items-center gap-2 text-red-500 font-medium cursor-pointer hover:text-red-600 transition font-semibold">
+        <div
+            onClick={handleLogout}
+            className="mt-auto flex items-center gap-2 text-red-500 font-medium cursor-pointer hover:text-red-600 transition font-semibold"
+            >
             <LogOut size={20} />
             {!collapsed && "Logout"}
         </div>
+
 
 
 

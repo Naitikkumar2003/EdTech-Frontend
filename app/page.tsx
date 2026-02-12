@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { User, Shield } from "lucide-react";
+import { useRouter } from "next/navigation";
+
 
 
 export default function Home() {
@@ -11,8 +13,13 @@ export default function Home() {
   const [password, setPassword] = useState("");
 const [emailError, setEmailError] = useState("");
 const [passwordError, setPasswordError] = useState("");
+const router = useRouter();
+const [loginError, setLoginError] = useState("");
+
+
 
      const handleLogin = async () => {
+      
           let valid = true;
 
           if (!email) {
@@ -29,6 +36,7 @@ const [passwordError, setPasswordError] = useState("");
             setPasswordError("");
           }
 
+
           if (!valid) return;
 
           try {
@@ -44,14 +52,34 @@ const [passwordError, setPasswordError] = useState("");
             });
 
             const data = await response.json();
+            console.log("Backend response:", data);
 
             if (!response.ok) {
-              throw new Error(data.message || "Login failed");
+                  throw new Error(data.message || "Login failed");
             }
 
-            console.log("Login success:", data);
+          // Save token
+          localStorage.setItem("token", data.token);
+
+          // Decode JWT payload
+          const payload = JSON.parse(atob(data.token.split(".")[1]));
+          console.log("Decoded JWT:", payload);
+
+          // Extract role from token
+          const userRole = payload.role || payload.authorities || "";
+
+          // Store role
+          localStorage.setItem("role", userRole);
+
+          // Redirect based on role
+          if (userRole.includes("ADMIN")) {
+            router.push("/admin");
+          } else {
+            router.push("/student");
+          }
+    
           } catch (error: any) {
-            console.error("Login error:", error.message);
+              setLoginError("Wrong email or password entered");
           }
         };
 
@@ -195,6 +223,12 @@ const [passwordError, setPasswordError] = useState("");
 
 
           {/* Login Button */}
+          {loginError && (
+              <div className="bg-red-100 text-red-600 px-4 py-3 rounded-xl mb-4 text-sm font-medium">
+                {loginError}
+              </div>
+          )}
+
           <button
             type="button"
             onClick={handleLogin}
@@ -206,11 +240,6 @@ const [passwordError, setPasswordError] = useState("");
           <p className="text-gray-500 text-sm text-center mt-6">
               Don't have credentials? Contact your school administrator.
           </p>
-
-
-
-
-
 
 
 
