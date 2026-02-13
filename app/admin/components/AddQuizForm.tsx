@@ -2,96 +2,111 @@
 
 import { useState } from "react";
 
-interface Option {
-  id: number;
-  text: string;
-}
-
-interface Quiz {
-  id: number;
-  className: string;
-  question: string;
-  options: Option[];
-  correctOptionId: number;
-  updatedAt: string;
-}
-
 interface Props {
   onClose: () => void;
-  onAdd: (quiz: Quiz) => void;
+  onSuccess: () => void;
 }
 
-export default function AddQuizComponent({ onClose, onAdd }: Props) {
+export default function AddQuizComponent({ onClose, onSuccess }: Props) {
 
   const [question, setQuestion] = useState("");
   const [className, setClassName] = useState("Class 10");
   const [options, setOptions] = useState(["", "", "", ""]);
   const [correctIndex, setCorrectIndex] = useState(0);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!question || options.some((o) => !o)) {
       alert("Fill all fields");
       return;
     }
 
-    const newQuiz: Quiz = {
-      id: Date.now(),
-      className,
-      question,
-      options: options.map((opt, i) => ({
-        id: i + 1,
-        text: opt,
-      })),
-      correctOptionId: correctIndex + 1,
-      updatedAt: "Just now",
-    };
+    const token = localStorage.getItem("token");
 
-    onAdd(newQuiz);
+    await fetch("http://localhost:8080/admin/quiz", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        className,
+        question,
+        options,
+        correctIndex,
+      }),
+    });
+
+    onSuccess();
   };
 
-  return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 text-black">
-      <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-lg">
+    return (
+  <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-xl p-10">
 
-        <h2 className="text-xl font-semibold mb-6">
-          Create Quiz
+      {/* HEADER */}
+      <div className="mb-8">
+        <h2 className="text-2xl font-bold text-black">
+          Create New Quiz
         </h2>
+        <p className="text-gray-500 text-sm mt-1">
+          Add a question with 4 options and select the correct answer.
+        </p>
+      </div>
 
+      {/* CLASS SELECT */}
+      <div className="mb-5">
+        <label className="block text-sm font-semibold text-black mb-2">
+          Select Class
+        </label>
         <select
           value={className}
           onChange={(e) => setClassName(e.target.value)}
-          className="w-full mb-4 p-2 border rounded-lg"
+          className="w-full p-3 rounded-xl border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
         >
-         
-          <option>Class 1</option>
-          <option>Class 2</option>
-          <option>Class 3</option>
-          <option>Class 4</option>
-          <option>Class 5</option>
-          <option>Class 6</option>
-          <option>Class 7</option>
-          <option>Class 8</option>
-          <option>Class 9</option>
-          <option>Class 10</option>
-          <option>Class 11</option>
-          <option>Class 12</option>
+          {Array.from({ length: 12 }, (_, i) => (
+            <option key={i} value={`Class ${i + 1}`}>
+              Class {i + 1}
+            </option>
+          ))}
         </select>
+      </div>
 
+      {/* QUESTION */}
+      <div className="mb-6">
+        <label className="block text-sm font-semibold text-black mb-2">
+          Question
+        </label>
         <textarea
-          placeholder="Enter question"
+          placeholder="Enter your question..."
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          className="w-full mb-4 p-3 border rounded-lg"
+          className="w-full p-3 rounded-xl border border-gray-300 bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
         />
+      </div>
 
-        <div className="space-y-3 mb-4">
+      {/* OPTIONS */}
+      <div className="mb-6">
+        <label className="block text-sm font-semibold text-black mb-3">
+          Options (Select correct one)
+        </label>
+
+        <div className="space-y-4">
           {options.map((opt, index) => (
-            <div key={index} className="flex items-center gap-3">
+            <div
+              key={index}
+              className={`flex items-center gap-3 p-3 rounded-xl border transition ${
+                correctIndex === index
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-200 bg-white"
+              }`}
+            >
               <input
                 type="radio"
                 checked={correctIndex === index}
                 onChange={() => setCorrectIndex(index)}
+                className="accent-blue-600"
               />
+
               <input
                 type="text"
                 value={opt}
@@ -101,28 +116,31 @@ export default function AddQuizComponent({ onClose, onAdd }: Props) {
                   newOptions[index] = e.target.value;
                   setOptions(newOptions);
                 }}
-                className="flex-1 p-2 border rounded-lg"
+                className="flex-1 bg-transparent outline-none text-black"
               />
             </div>
           ))}
         </div>
+      </div>
 
-        <div className="flex justify-end gap-4">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 border rounded-lg"
-          >
-            Cancel
-          </button>
+      {/* BUTTONS */}
+      <div className="flex justify-end gap-4 mt-8">
+        <button
+          onClick={onClose}
+          className="px-5 py-2 rounded-xl border border-gray-300 text-black hover:bg-gray-100 transition"
+        >
+          Cancel
+        </button>
 
-          <button
-            onClick={handleSubmit}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-          >
-            Add Quiz
-          </button>
-        </div>
+        <button
+          onClick={handleSubmit}
+          className="px-6 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition shadow-md"
+        >
+          Add Quiz
+        </button>
       </div>
     </div>
-  );
+  </div>
+);
+
 }

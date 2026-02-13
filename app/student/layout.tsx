@@ -1,132 +1,137 @@
 "use client";
 
 import { ReactNode, useState } from "react";
-import { LogOut, BookOpen, FileText, Menu, Bell, Settings } from "lucide-react";
+import { LogOut, BookOpen, FileText, Menu, Bell, Settings,User } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 export default function StudentLayout({
   children,
 }: {
   children: ReactNode;
 }) {
+
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    router.push("/");
+  };
 
   return (
-    <div className="min-h-screen flex bg-gray-100">
+    <div className="h-screen flex bg-gray-100 overflow-hidden">
 
-      {/* Sidebar */}
+      {/* SIDEBAR */}
       <div
         className={`${
           collapsed ? "w-20" : "w-64"
-        } bg-white shadow-md p-6 flex flex-col transition-all duration-300`}
+        } bg-white border-r border-gray-200 flex flex-col transition-all duration-300`}
       >
-        {/* Top */}
-        <div className="flex items-center justify-between mb-10">
+
+        {/* Sidebar Header */}
+        <div className="flex items-center justify-between px-6 py-6 border-b border-gray-100">
           {!collapsed && (
-            <h1 className="text-xl font-bold text-black">
+            <h1 className="text-xl font-bold text-gray-900">
               🎓 Student Hub
             </h1>
           )}
+
           <Menu
             size={20}
-            className="cursor-pointer text-black"
+            className="cursor-pointer text-gray-600 hover:text-black"
             onClick={() => setCollapsed(!collapsed)}
           />
         </div>
 
-        {/* Menu */}
-        <ul className="space-y-4 flex-1">
+        {/* Navigation */}
+        <div className="flex-1 px-4 py-6 space-y-3">
 
-          <li>
-            <Link
-              href="/student"
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition font-semibold
-                ${
-                  pathname === "/student"
-                    ? "bg-blue-100 text-blue-600"
-                    : "text-black hover:bg-gray-100"
-                }
-                ${collapsed ? "justify-center" : ""}
-              `}
-            >
-              <BookOpen size={18} />
-              {!collapsed && "Quizzes"}
-            </Link>
-          </li>
+          <Link
+            href="/student"
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition
+              ${
+                pathname === "/student"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-gray-700 hover:bg-gray-100"
+              }
+              ${collapsed ? "justify-center" : ""}
+            `}
+          >
+            <BookOpen size={18} />
+            {!collapsed && "Quizzes"}
+          </Link>
 
-          <li>
-            <Link
-              href="/student/materials"
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition font-semibold
-                ${
-                  pathname === "/student/materials"
-                    ? "bg-blue-100 text-blue-600"
-                    : "text-black hover:bg-gray-100"
-                }
-                ${collapsed ? "justify-center" : ""}
-              `}
-            >
-              <FileText size={18} />
-              {!collapsed && "Syllabus / Materials"}
-            </Link>
-          </li>
+          <Link
+            href="/student/materials"
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition
+              ${
+                pathname === "/student/materials"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-gray-700 hover:bg-gray-100"
+              }
+              ${collapsed ? "justify-center" : ""}
+            `}
+          >
+            <FileText size={18} />
+            {!collapsed && "Materials"}
+          </Link>
 
-        </ul>
+        </div>
 
         {/* Logout */}
-        <div
-          className={`flex items-center gap-2 text-red-500 cursor-pointer hover:text-red-600 transition font-semibold
-            ${collapsed ? "justify-center" : ""}
-          `}
-        >
-          <LogOut size={18} />
-          {!collapsed && "Logout"}
+        <div className="px-4 py-6 border-t border-gray-100">
+          <div
+            onClick={handleLogout}
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-red-500 hover:bg-red-50 cursor-pointer transition
+              ${collapsed ? "justify-center" : ""}
+            `}
+          >
+            <LogOut size={18} />
+            {!collapsed && "Logout"}
+          </div>
         </div>
       </div>
 
       {/* RIGHT SIDE */}
       <div className="flex-1 flex flex-col">
 
-        {/* Top Navbar */}
-        <div className="h-16 bg-white shadow-sm flex items-center justify-between px-8">
+        {/* TOP NAVBAR */}
+        <div className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-10">
 
-          {/* Search */}
           <input
             type="text"
-            placeholder="Search study material..."
-            className="w-96 px-4 py-2 rounded-lg 
-                       border border-gray-300 
-                       text-black placeholder-gray-500
-                       focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Search..."
+            className="w-80 px-4 py-2 rounded-xl border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
           />
 
-          {/* Right Section */}
           <div className="flex items-center gap-6">
 
-            <Bell size={20} className="text-gray-700" />
-            <Settings size={20} className="text-gray-700" />
+            <Bell size={20} className="text-gray-600 hover:text-black cursor-pointer transition" />
+            <Settings size={20} className="text-gray-600 hover:text-black cursor-pointer transition" />
 
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-semibold">
-                R
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-black">
-                  Rahul Kumar
-                </p>
-                <p className="text-xs text-gray-500">
-                  Class 10
-                </p>
-              </div>
-            </div>
+            <Link
+                  href="/student/profile"
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition
+                    ${
+                      pathname === "/student/profile"
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "text-gray-700 hover:bg-gray-100"
+                    }
+                    ${collapsed ? "justify-center" : ""}
+                  `}
+                >
+                  {!collapsed && <User size={18} />}
+            </Link>
+
 
           </div>
         </div>
 
-        {/* Page Content */}
-        <div className="flex-1 p-10 bg-gray-100">
+        {/* PAGE CONTENT */}
+        <div className="flex-1 p-10">
           {children}
         </div>
 

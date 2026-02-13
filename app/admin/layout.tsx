@@ -36,7 +36,7 @@ export default function AdminLayout({children,}:{children: React.ReactNode;}) {
 
 
   return (
-    <div className="min-h-screen flex bg-gray-100">
+    <div className="h-screen flex bg-gray-100 overflow-hidden">
 
       {/* Sidebar */}
       <div className={`${collapsed ? "w-20" : "w-72"} bg-white shadow-md p-6 flex flex-col transition-all duration-300`}>

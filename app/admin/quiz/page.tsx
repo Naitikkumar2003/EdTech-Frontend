@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Pencil, Trash2, Plus } from "lucide-react";
+import { Trash2, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import AddQuizComponent from "../components/AddQuizForm";
 
@@ -16,39 +16,49 @@ interface Quiz {
   question: string;
   options: Option[];
   correctOptionId: number;
-  updatedAt: string;
+  createdAt: string;
 }
 
 export default function QuizPage() {
   const router = useRouter();
 
-  const [quizzes, setQuizzes] = useState<Quiz[]>([
-    {
-      id: 1,
-      className: "Class 10",
-      question: "What is the SI unit of electric current?",
-      options: [
-        { id: 1, text: "Volt" },
-        { id: 2, text: "Ampere" },
-        { id: 3, text: "Ohm" },
-        { id: 4, text: "Watt" },
-      ],
-      correctOptionId: 2,
-      updatedAt: "2 days ago",
-    },
-  ]);
-
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
     const role = localStorage.getItem("role");
     if (!role?.includes("ADMIN")) {
       router.push("/");
+      return;
     }
+
+    fetchQuizzes();
   }, []);
 
-  const deleteQuiz = (id: number) => {
-    setQuizzes(quizzes.filter((q) => q.id !== id));
+  const fetchQuizzes = async () => {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch("http://localhost:8080/admin/quizzes", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+    setQuizzes(data);
+  };
+
+  const deleteQuiz = async (id: number) => {
+    const token = localStorage.getItem("token");
+
+    await fetch(`http://localhost:8080/admin/quiz/${id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    fetchQuizzes();
   };
 
   return (
@@ -62,7 +72,7 @@ export default function QuizPage() {
 
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700"
+          className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition"
         >
           <Plus size={18} />
           Create New Quiz
@@ -88,7 +98,7 @@ export default function QuizPage() {
               />
             </div>
 
-            <h3 className="text-lg font-semibold mb-4">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">
               {quiz.question}
             </h3>
 
@@ -99,8 +109,9 @@ export default function QuizPage() {
                   className={`px-4 py-2 rounded-lg border ${
                     opt.id === quiz.correctOptionId
                       ? "bg-green-100 border-green-300 text-green-700"
-                      : "bg-gray-50 border-gray-200"
+                      : "bg-gray-50 border-gray-200 text-gray-800"
                   }`}
+
                 >
                   {opt.text}
                 </div>
@@ -114,8 +125,8 @@ export default function QuizPage() {
       {showForm && (
         <AddQuizComponent
           onClose={() => setShowForm(false)}
-          onAdd={(newQuiz) => {
-            setQuizzes([...quizzes, newQuiz]);
+          onSuccess={() => {
+            fetchQuizzes();
             setShowForm(false);
           }}
         />

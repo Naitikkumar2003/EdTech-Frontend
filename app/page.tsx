@@ -4,6 +4,9 @@ import Image from "next/image";
 import { useState } from "react";
 import { User, Shield } from "lucide-react";
 import { useRouter } from "next/navigation";
+import VerifyOtp from "./component/verifyotp";
+
+
 
 
 
@@ -11,10 +14,50 @@ export default function Home() {
   const [role,setrole]=useState<"STUDENT"|"ADMIN">("STUDENT");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-const [emailError, setEmailError] = useState("");
-const [passwordError, setPasswordError] = useState("");
-const router = useRouter();
-const [loginError, setLoginError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const router = useRouter();
+  const [loginError, setLoginError] = useState("");
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotMessage, setForgotMessage] = useState("");
+  const [screen, setScreen] = useState<"login" | "forgot" | "verify" | "reset">("login");
+
+
+
+        const handleForgotPassword = async () => {
+          if (!forgotEmail) {
+            setForgotMessage("Please enter your email");
+            return;
+          }
+
+          try {
+            const response = await fetch(
+              "http://localhost:8080/auth/forgot-password",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ email: forgotEmail }),
+              }
+            );
+
+            if (!response.ok) {
+              throw new Error("Failed");
+            }
+
+            // store email for OTP verification
+            localStorage.setItem("resetEmail", forgotEmail);
+
+            setScreen("verify");   // 👈 GO TO VERIFY SCREEN
+
+          } catch (error) {
+            setForgotMessage("Something went wrong");
+          }
+        };
+
+
+
 
 
 
@@ -70,6 +113,10 @@ const [loginError, setLoginError] = useState("");
 
           // Store role
           localStorage.setItem("role", userRole);
+          if (!userRole.includes(role)) {
+              setLoginError(`You are not registered as ${role}`);
+              return;
+          }
 
           // Redirect based on role
           if (userRole.includes("ADMIN")) {
@@ -197,9 +244,13 @@ const [loginError, setLoginError] = useState("");
           <div className="mt-6">
             <div className="flex justify-between mb-2 text-sm text-gray-800 font-semibold">
               <span>Password</span>
-              <span className="text-blue-600 cursor-pointer">
-                Forgot?
+              <span
+                    onClick={() => setScreen("forgot")}
+                    className="text-blue-600 cursor-pointer hover:underline"
+                  >
+                    Forgot?
               </span>
+
             </div>
 
             <input
@@ -246,6 +297,62 @@ const [loginError, setLoginError] = useState("");
           {/* end*/}
 
          </div>
+
+          {screen === "forgot" && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+              <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+
+                <h2 className="text-xl font-bold text-gray-900 mb-4">
+                  Reset Password
+                </h2>
+
+                <p className="text-gray-500 text-sm mb-6">
+                  Enter your registered email address.
+                </p>
+
+                <input
+                  type="email"
+                  placeholder="name@email.com"
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3 
+                            text-gray-900 placeholder-gray-400
+                            focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+
+                {forgotMessage && (
+                  <p className="mt-3 text-sm text-red-500">
+                    {forgotMessage}
+                  </p>
+                )}
+
+                <div className="flex justify-end gap-4 mt-6">
+                  <button
+                    onClick={() => setScreen("login")}
+                    className="px-4 py-2 border rounded-lg"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    onClick={handleForgotPassword}
+                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  >
+                    Send OTP
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {screen === "verify" && (
+            <VerifyOtp
+              onBack={() => setScreen("forgot")}
+              onVerified={() => setScreen("reset")}
+            />
+          )}
+
+
+
       </div>
     </div>
   );
